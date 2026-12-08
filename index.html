@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EventSphere — Smart Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #08090c;
+    --surface: #0f1117;
+    --surface2: #161922;
+    --border: rgba(255,255,255,0.07);
+    --accent: #6c63ff;
+    --accent2: #ff6b6b;
+    --accent3: #43e97b;
+    --text: #e8e9f0;
+    --muted: #7c7f96;
+    --card-bg: rgba(255,255,255,0.03);
+    --glow: rgba(108,99,255,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE TEXTURE ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,9,12,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+  }
+
+  nav { display: flex; gap: 2rem; align-items: center; }
+  nav a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.9rem; font-weight: 500;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  nav a:hover, nav a.active { color: var(--text); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    border: none; text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(108,99,255,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 28px rgba(108,99,255,0.5); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    padding: 7rem 2rem 5rem;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .orb1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(108,99,255,0.2) 0%, transparent 70%);
+    top: -200px; left: 50%; transform: translateX(-50%);
+  }
+  .orb2 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(255,107,107,0.15) 0%, transparent 70%);
+    top: 100px; right: 10%;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(108,99,255,0.1);
+    border: 1px solid rgba(108,99,255,0.25);
+    padding: 6px 16px; border-radius: 100px;
+    font-size: 0.8rem; font-weight: 500;
+    color: var(--accent); margin-bottom: 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .hero p {
+    font-size: 1.15rem; color: var(--muted);
+    max-width: 560px; margin: 0 auto 2.5rem;
+    line-height: 1.7; font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-cta {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── STATS BAR ─── */
+  .stats-bar {
+    display: flex; justify-content: center; gap: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 0;
+    background: var(--surface);
+  }
+  .stat-item {
+    flex: 1; max-width: 200px;
+    padding: 1.5rem 2rem;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    color: var(--text);
+  }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+  /* ─── MAIN CONTENT ─── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+  section { padding: 4rem 0; }
+
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2.5rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem; font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* ─── FILTER PILLS ─── */
+  .filter-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .pill {
+    padding: 6px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pill.active, .pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(108,99,255,0.08);
+  }
+
+  /* ─── EVENT CARDS ─── */
+  .events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .event-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.25s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .event-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(108,99,255,0.35);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(108,99,255,0.1);
+  }
+
+  .card-banner {
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-banner-inner {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+  }
+
+  .card-body { padding: 1.5rem; }
+
+  .card-meta {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+
+  .tag {
+    padding: 3px 10px; border-radius: 6px;
+    font-size: 0.75rem; font-weight: 500;
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+  }
+
+  .tag.cat { background: rgba(108,99,255,0.12); color: var(--accent); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .card-desc {
+    font-size: 0.875rem; color: var(--muted);
+    line-height: 1.6; margin-bottom: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-info {
+    display: flex; flex-direction: column; gap: 6px;
+    margin-bottom: 1.25rem;
+  }
+
+  .info-row {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.85rem; color: var(--muted);
+  }
+
+  .info-icon { font-size: 1rem; }
+
+  .capacity-bar {
+    height: 4px; background: rgba(255,255,255,0.08);
+    border-radius: 4px; margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .capacity-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent));
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .capacity-fill.warn { background: linear-gradient(90deg, #f7971e, var(--accent2)); }
+
+  .capacity-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.75rem; color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .price-tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem; font-weight: 700;
+  }
+  .price-tag.free { color: var(--accent3); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%; max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.3s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+  .modal-header {
+    padding: 2rem 2rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 700;
+  }
+
+  .close-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .close-btn:hover { color: var(--text); border-color: var(--accent2); }
+
+  .modal-body { padding: 1.5rem 2rem 2rem; }
+
+  /* ─── FORM ─── */
+  .form-group { margin-bottom: 1.25rem; }
+
+  label {
+    display: block; font-size: 0.85rem; font-weight: 500;
+    color: var(--muted); margin-bottom: 6px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+  }
+
+  input.error, select.error { border-color: var(--accent2); }
+
+  .field-error {
+    font-size: 0.8rem; color: var(--accent2);
+    margin-top: 5px;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .ticket-options {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-top: 6px;
+  }
+
+  .ticket-option {
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px;
+    cursor: pointer; transition: all 0.2s;
+    position: relative;
+  }
+  .ticket-option.selected {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.08);
+  }
+  .ticket-option input[type="radio"] {
+    position: absolute; opacity: 0; width: 0; height: 0;
+  }
+  .ticket-name { font-weight: 600; font-size: 0.9rem; }
+  .ticket-price { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  .form-submit { margin-top: 1.5rem; }
+  .form-submit .btn { width: 100%; justify-content: center; padding: 14px; font-size: 1rem; }
+
+  /* ─── SUCCESS STATE ─── */
+  .success-card {
+    text-align: center; padding: 2rem;
+  }
+  .success-icon {
+    width: 72px; height: 72px;
+    background: rgba(67,233,123,0.12);
+    border: 1px solid rgba(67,233,123,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto 1.5rem;
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .confirmation-code {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: monospace; font-size: 1.2rem; font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin: 1rem 0;
+  }
+
+  /* ─── ARCHITECTURE SECTION ─── */
+  .arch-section {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+  }
+
+  .arch-service {
+    padding: 2rem 1.5rem;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    position: relative;
+    transition: background 0.2s;
+  }
+  .arch-service:last-child { border-right: none; }
+  .arch-service:hover { background: rgba(108,99,255,0.05); }
+
+  .arch-icon {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto 1rem;
+  }
+
+  .arch-arrow {
+    position: absolute; right: -12px; top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    width: 24px; height: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; color: var(--muted);
+  }
+
+  .arch-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.9rem;
+    margin-bottom: 4px;
+  }
+  .arch-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  /* ─── LOADER ─── */
+  .loader {
+    display: flex; gap: 6px; justify-content: center;
+    padding: 4rem;
+  }
+  .loader span {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: bounce 0.9s ease-in-out infinite;
+  }
+  .loader span:nth-child(2) { animation-delay: 0.15s; }
+  .loader span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-10px); opacity: 1; }
+  }
+
+  /* ─── TOAST ─── */
+  .toast-container {
+    position: fixed; bottom: 2rem; right: 2rem;
+    z-index: 500; display: flex; flex-direction: column; gap: 10px;
+  }
+  .toast {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 0.9rem;
+    animation: slideIn 0.3s ease;
+    max-width: 320px;
+  }
+  @keyframes slideIn {
+    from { transform: translateX(100px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .toast.success { border-color: rgba(67,233,123,0.3); }
+  .toast.error { border-color: rgba(255,107,107,0.3); }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state {
+    text-align: center; padding: 5rem 2rem;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    EventSphere
+  </div>
+  <nav>
+    <a onclick="showView('events')" class="active" id="nav-events">Events</a>
+    <a onclick="showView('mytickets')" id="nav-mytickets">My Tickets</a>
+    <a onclick="showView('admin')" id="nav-admin">Admin</a>
+  </nav>
+  <button class="btn btn-outline" onclick="showCreateModal()">+ Create Event</button>
+</header>
+
+<!-- ─── ARCHITECTURE BANNER ─── -->
+<div class="arch-section">
+  <div class="arch-grid">
+    <div class="arch-service">
+      <div class="arch-icon" style="background:rgba(255,153,0,0.1)">🪣</div>
+      <div class="arch-name">Amazon S3</div>
+      <div class="arch-desc">Frontend hosting & Lambda code storage</div>
+      <div class="arch-arrow">→</div>
+    </div>
+    <div class="arch-service">
+      <div class="arch-icon" style="background:rgba(108,99,255,0.1)">🌐</div>
+      <div class="arch-name">API Gateway</div>
+      <div class="arch-desc">REST API with throttling & CORS</div>
+      <div class="arch-arrow">→</div>
+    </div>
+    <div class="arch-service">
+      <div class="arch-icon" style="background:rgba(255,153,0,0.1)">λ</div>
+      <div class="arch-name">AWS Lambda</div>
+      <div class="arch-desc">5 serverless functions, auto-scaling</div>
+      <div class="arch-arrow">→</div>
+    </div>
+    <div class="arch-service">
+      <div class="arch-icon" style="background:rgba(67,233,123,0.1)">🗄️</div>
+      <div class="arch-name">DynamoDB</div>
+      <div class="arch-desc">Events & Registrations tables + Streams</div>
+      <div class="arch-arrow">→</div>
+    </div>
+    <div class="arch-service">
+      <div class="arch-icon" style="background:rgba(255,107,107,0.1)">📊</div>
+      <div class="arch-name">CloudWatch</div>
+      <div class="arch-desc">Metrics, alarms & dashboard</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── HERO ─── -->
+<div id="view-events">
+  <div class="hero">
+    <div class="hero-orb orb1"></div>
+    <div class="hero-orb orb2"></div>
+    <div class="hero-badge">⚡ 100% Serverless Architecture</div>
+    <h1>Smart Event<br/><span>Registration</span></h1>
+    <p>A fully serverless event management platform built on AWS — no servers, infinite scale, pay only for what you use.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="document.getElementById('events-section').scrollIntoView({behavior:'smooth'})">Browse Events</button>
+      <button class="btn btn-outline" onclick="showCreateModal()">Host an Event</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num" id="stat-events">—</div>
+      <div class="stat-label">Active Events</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="stat-registrations">—</div>
+      <div class="stat-label">Registrations</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">5</div>
+      <div class="stat-label">AWS Services</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Scale</div>
+    </div>
+  </div>
+
+  <!-- EVENTS -->
+  <section id="events-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Upcoming Events</h2>
+        <span style="font-size:0.85rem;color:var(--muted)" id="events-count"></span>
+      </div>
+
+      <div class="filter-row" id="filter-row">
+        <button class="pill active" onclick="filterEvents('all', this)">All</button>
+        <button class="pill" onclick="filterEvents('technology', this)">Technology</button>
+        <button class="pill" onclick="filterEvents('design', this)">Design</button>
+        <button class="pill" onclick="filterEvents('business', this)">Business</button>
+        <button class="pill" onclick="filterEvents('health', this)">Health</button>
+        <button class="pill" onclick="filterEvents('education', this)">Education</button>
+      </div>
+
+      <div id="events-container">
+        <div class="loader"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ─── MY TICKETS VIEW ─── -->
+<div id="view-mytickets" style="display:none">
+  <section>
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:2rem">My Registrations</h2>
+      <div class="form-group" style="max-width:400px">
+        <label>Enter your email to find registrations</label>
+        <div style="display:flex;gap:10px">
+          <input type="email" id="lookup-email" placeholder="you@example.com"/>
+          <button class="btn btn-primary" onclick="lookupRegistrations()" style="white-space:nowrap">Look Up</button>
+        </div>
+      </div>
+      <div id="tickets-container"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ─── ADMIN VIEW ─── -->
+<div id="view-admin" style="display:none">
+  <section>
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:2rem">Admin Dashboard</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;margin-bottom:3rem" id="admin-stats"></div>
+      <h3 class="section-title" style="font-size:1.1rem;margin-bottom:1.5rem">All Registrations</h3>
+      <div id="admin-registrations">
+        <div class="loader"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ─── REGISTRATION MODAL ─── -->
+<div class="modal-overlay" id="register-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-event-title">Register for Event</div>
+        <div style="font-size:0.85rem;color:var(--muted);margin-top:4px" id="modal-event-date"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal('register-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="register-modal-body">
+      <form id="register-form" onsubmit="submitRegistration(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="reg-name" placeholder="Jane Smith" required/>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="reg-email" placeholder="jane@example.com" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="reg-phone" placeholder="+1 (555) 000-0000"/>
+          </div>
+          <div class="form-group">
+            <label>Organization</label>
+            <input type="text" id="reg-org" placeholder="Company name"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Ticket Type</label>
+          <div class="ticket-options" id="ticket-options"></div>
+        </div>
+        <div class="form-submit">
+          <button type="submit" class="btn btn-primary" id="submit-btn">
+            Confirm Registration
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ─── CREATE EVENT MODAL ─── -->
+<div class="modal-overlay" id="create-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Create New Event</div>
+      <button class="close-btn" onclick="closeModal('create-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="create-form" onsubmit="submitCreateEvent(event)">
+        <div class="form-group">
+          <label>Event Name *</label>
+          <input type="text" id="ev-name" placeholder="My Awesome Event" required/>
+        </div>
+        <div class="form-group">
+          <label>Description *</label>
+          <textarea id="ev-desc" rows="3" placeholder="What's this event about?" style="resize:vertical" required></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date & Time *</label>
+            <input type="datetime-local" id="ev-date" required/>
+          </div>
+          <div class="form-group">
+            <label>Capacity *</label>
+            <input type="number" id="ev-capacity" placeholder="100" min="1" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Location *</label>
+            <input type="text" id="ev-location" placeholder="City, Venue or Online" required/>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="ev-category">
+              <option value="technology">Technology</option>
+              <option value="design">Design</option>
+              <option value="business">Business</option>
+              <option value="health">Health</option>
+              <option value="education">Education</option>
+              <option value="general">General</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ticket Price (0 = Free)</label>
+            <input type="number" id="ev-price" placeholder="0" min="0" step="0.01"/>
+          </div>
+          <div class="form-group">
+            <label>Virtual Event?</label>
+            <select id="ev-virtual">
+              <option value="false">In-Person</option>
+              <option value="true">Virtual</option>
+              <option value="hybrid">Hybrid</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-submit">
+          <button type="submit" class="btn btn-primary">Create Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST ─── -->
+<div class="toast-container" id="toast-container"></div>
+
+<footer>
+  <p>Built with ☁️ on AWS — S3 · API Gateway · Lambda · DynamoDB · CloudWatch</p>
+  <p style="margin-top:6px;font-size:0.75rem;opacity:0.5">Smart Event Registration System · Serverless Architecture Demo</p>
+</footer>
+
+<script>
+// ─── CONFIG ───
+const API_BASE = '%%API_URL%%'; // replaced at deploy time
+let currentEventId = null;
+let allEvents = [];
+let activeFilter = 'all';
+
+// ─── SAMPLE DATA (used when API not configured) ───
+const SAMPLE_EVENTS = [
+  {
+    eventId: 'evt-001',
+    name: 'AWS Serverless Summit 2026',
+    description: 'Deep dive into serverless architecture patterns, Lambda best practices, and real-world case studies from AWS engineers.',
+    date: '2026-06-15T09:00:00Z',
+    location: 'San Francisco, CA',
+    category: 'technology',
+    capacity: 500,
+    registeredCount: 423,
+    price: 299,
+    status: 'active',
+    emoji: '☁️',
+    gradient: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+    ticketTypes: [
+      {type:'standard', name:'Standard', price:299},
+      {type:'vip', name:'VIP', price:599}
+    ]
+  },
+  {
+    eventId: 'evt-002',
+    name: 'DynamoDB Design Patterns',
+    description: 'Master single-table design, GSIs, and advanced DynamoDB modeling techniques with hands-on labs.',
+    date: '2026-06-22T14:00:00Z',
+    location: 'Online (Zoom)',
+    category: 'technology',
+    capacity: 200,
+    registeredCount: 87,
+    price: 0,
+    status: 'active',
+    emoji: '🗄️',
+    gradient: 'linear-gradient(135deg, #0d1117 0%, #162032 50%, #0d2137 100%)',
+    ticketTypes: [
+      {type:'standard', name:'Standard', price:0},
+    ]
+  },
+  {
+    eventId: 'evt-003',
+    name: 'UX Design for Developers',
+    description: 'Learn design principles, Figma workflows, and component systems to build beautiful interfaces as an engineer.',
+    date: '2026-07-05T10:00:00Z',
+    location: 'New York, NY',
+    category: 'design',
+    capacity: 80,
+    registeredCount: 72,
+    price: 149,
+    status: 'active',
+    emoji: '🎨',
+    gradient: 'linear-gradient(135deg, #1a0533 0%, #2d1040 50%, #1a0533 100%)',
+    ticketTypes: [
+      {type:'standard', name:'Standard', price:149},
+      {type:'vip', name:'Workshop', price:249}
+    ]
+  },
+  {
+    eventId: 'evt-004',
+    name: 'Startup Pitch Competition',
+    description: 'Present your startup idea to a panel of VCs and angels. Network with 200+ founders and investors.',
+    date: '2026-07-18T13:00:00Z',
+    location: 'Austin, TX',
+    category: 'business',
+    capacity: 300,
+    registeredCount: 118,
+    price: 0,
+    status: 'active',
+    emoji: '🚀',
+    gradient: 'linear-gradient(135deg, #0a1628 0%, #1c2a44 50%, #152238 100%)',
+    ticketTypes: [
+      {type:'audience', name:'Audience', price:0},
+      {type:'pitcher', name:'Pitcher', price:50}
+    ]
+  },
+  {
+    eventId: 'evt-005',
+    name: 'Mindful Tech Leaders',
+    description: 'A wellness retreat for engineering leaders — mindfulness, burnout prevention, and sustainable performance.',
+    date: '2026-08-10T08:00:00Z',
+    location: 'Sedona, AZ',
+    category: 'health',
+    capacity: 40,
+    registeredCount: 14,
+    price: 799,
+    status: 'active',
+    emoji: '🧘',
+    gradient: 'linear-gradient(135deg, #0f1a0f 0%, #1a2e1a 50%, #0f2010 100%)',
+    ticketTypes: [
+      {type:'standard', name:'Standard', price:799}
+    ]
+  },
+  {
+    eventId: 'evt-006',
+    name: 'Machine Learning Bootcamp',
+    description: 'Intensive 2-day hands-on workshop covering ML fundamentals, model training, and deployment on AWS SageMaker.',
+    date: '2026-09-01T09:00:00Z',
+    location: 'Seattle, WA',
+    category: 'education',
+    capacity: 60,
+    registeredCount: 45,
+    price: 499,
+    status: 'active',
+    emoji: '🤖',
+    gradient: 'linear-gradient(135deg, #0d0d1a 0%, #1a1a35 50%, #0d1530 100%)',
+    ticketTypes: [
+      {type:'standard', name:'Full Access', price:499},
+      {type:'vip', name:'VIP + Mentorship', price:799}
+    ]
+  }
+];
+
+// ─── FETCH EVENTS ───
+async function fetchEvents() {
+  try {
+    if (API_BASE && API_BASE !== '%%API_URL%%') {
+      const res = await fetch(`${API_BASE}/events`);
+      const data = await res.json();
+      if (data.success) return data.data;
+    }
+  } catch(e) { console.log('Using sample data'); }
+  return SAMPLE_EVENTS;
+}
+
+// ─── RENDER EVENTS ───
+function renderEvents(events) {
+  const container = document.getElementById('events-container');
+  const count = document.getElementById('events-count');
+
+  if (!events.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No events found</h3>
+        <p>Try a different filter or create a new event.</p>
+      </div>`;
+    count.textContent = '';
+    return;
+  }
+
+  count.textContent = `${events.length} event${events.length !== 1 ? 's' : ''}`;
+
+  container.innerHTML = `<div class="events-grid">${events.map(renderEventCard).join('')}</div>`;
+
+  // Animate capacity bars
+  setTimeout(() => {
+    events.forEach(evt => {
+      const bar = document.getElementById(`bar-${evt.eventId}`);
+      if (bar) {
+        const pct = Math.min(100, Math.round((evt.registeredCount / evt.capacity) * 100));
+        bar.style.width = `${pct}%`;
+      }
+    });
+  }, 100);
+}
+
+function renderEventCard(evt) {
+  const pct = Math.min(100, Math.round(((evt.registeredCount || 0) / evt.capacity) * 100));
+  const spots = Math.max(0, evt.capacity - (evt.registeredCount || 0));
+  const isFull = spots === 0;
+  const isNearFull = pct >= 75;
+  const dateStr = new Date(evt.date).toLocaleDateString('en-US', {
+    weekday:'short', month:'short', day:'numeric', year:'numeric'
+  });
+  const timeStr = new Date(evt.date).toLocaleTimeString('en-US', {
+    hour:'2-digit', minute:'2-digit'
+  });
+
+  return `
+  <div class="event-card" onclick="${isFull ? '' : `openRegisterModal('${evt.eventId}')`}" style="${isFull ? 'opacity:0.7;cursor:not-allowed' : ''}">
+    <div class="card-banner">
+      <div class="card-banner-inner" style="background:${evt.gradient || 'linear-gradient(135deg,#161922,#0f1117)'}">
+        <span>${evt.emoji || '🎪'}</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="tag cat">${evt.category || 'general'}</span>
+        ${evt.isVirtual ? '<span class="tag">🌐 Virtual</span>' : ''}
+        ${isFull ? '<span class="tag" style="background:rgba(255,107,107,0.12);color:var(--accent2)">Sold Out</span>' : ''}
+      </div>
+      <div class="card-title">${evt.name}</div>
+      <div class="card-desc">${evt.description}</div>
+      <div class="card-info">
+        <div class="info-row"><span class="info-icon">📅</span>${dateStr} at ${timeStr}</div>
+        <div class="info-row"><span class="info-icon">📍</span>${evt.location}</div>
+        <div class="info-row"><span class="info-icon">👥</span>${evt.registeredCount || 0} / ${evt.capacity} registered</div>
+      </div>
+      <div class="capacity-bar">
+        <div class="capacity-fill ${isNearFull ? 'warn' : ''}" id="bar-${evt.eventId}" style="width:0%"></div>
+      </div>
+      <div class="capacity-label">
+        <span>${isFull ? '❌ Fully booked' : `${spots} spots remaining`}</span>
+        <span>${pct}% full</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="price-tag ${evt.price === 0 ? 'free' : ''}">
+          ${evt.price === 0 ? 'FREE' : `$${evt.price}`}
+        </div>
+        ${!isFull ? `<button class="btn btn-primary" style="padding:8px 18px;font-size:0.85rem" onclick="event.stopPropagation();openRegisterModal('${evt.eventId}')">Register →</button>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── FILTER ───
+function filterEvents(cat, el) {
+  activeFilter = cat;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = cat === 'all' ? allEvents : allEvents.filter(e => e.category === cat);
+  renderEvents(filtered);
+}
+
+// ─── REGISTRATION MODAL ───
+function openRegisterModal(eventId) {
+  currentEventId = eventId;
+  const evt = allEvents.find(e => e.eventId === eventId);
+  if (!evt) return;
+
+  document.getElementById('modal-event-title').textContent = evt.name;
+  document.getElementById('modal-event-date').textContent =
+    new Date(evt.date).toLocaleDateString('en-US', {
+      weekday:'long', month:'long', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit'
+    });
+
+  // Render ticket options
+  const ticketContainer = document.getElementById('ticket-options');
+  ticketContainer.innerHTML = (evt.ticketTypes || [{type:'standard',name:'Standard',price:evt.price||0}])
+    .map((t, i) => `
+    <label class="ticket-option ${i===0?'selected':''}" onclick="selectTicket(this)">
+      <input type="radio" name="ticket" value="${t.type}" ${i===0?'checked':''}/>
+      <div class="ticket-name">${t.name}</div>
+      <div class="ticket-price">${t.price === 0 ? 'Free' : `$${t.price}`}</div>
+    </label>
+  `).join('');
+
+  document.getElementById('register-modal-body').innerHTML =
+    document.getElementById('register-modal-body').innerHTML;
+
+  // Reset form
+  document.getElementById('register-form')?.reset();
+
+  // Re-render (form was cleared above)
+  document.getElementById('register-modal').querySelector('.modal-body').innerHTML = `
+    <form id="register-form" onsubmit="submitRegistration(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="reg-name" placeholder="Jane Smith" required/>
+        </div>
+        <div class="form-group">
+          <label>Email Address *</label>
+          <input type="email" id="reg-email" placeholder="jane@example.com" required/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="reg-phone" placeholder="+1 (555) 000-0000"/>
+        </div>
+        <div class="form-group">
+          <label>Organization</label>
+          <input type="text" id="reg-org" placeholder="Company name"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Ticket Type</label>
+        <div class="ticket-options">
+          ${(evt.ticketTypes || [{type:'standard',name:'Standard',price:evt.price||0}])
+            .map((t, i) => `
+            <label class="ticket-option ${i===0?'selected':''}" onclick="selectTicket(this)">
+              <input type="radio" name="ticket" value="${t.type}" ${i===0?'checked':''}/>
+              <div class="ticket-name">${t.name}</div>
+              <div class="ticket-price">${t.price === 0 ? 'Free' : '$'+t.price}</div>
+            </label>`).join('')}
+        </div>
+      </div>
+      <div class="form-submit">
+        <button type="submit" class="btn btn-primary" id="submit-btn">Confirm Registration</button>
+      </div>
+    </form>`;
+
+  document.getElementById('register-modal').classList.add('open');
+}
+
+function selectTicket(el) {
+  document.querySelectorAll('.ticket-option').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input').checked = true;
+}
+
+async function submitRegistration(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = 'Registering...';
+  btn.disabled = true;
+
+  const name = document.getElementById('reg-name').value;
+  const email = document.getElementById('reg-email').value;
+  const phone = document.getElementById('reg-phone').value;
+  const org = document.getElementById('reg-org').value;
+  const ticketType = document.querySelector('input[name="ticket"]:checked')?.value || 'standard';
+
+  const payload = { eventId: currentEventId, name, email, phone, organization: org, ticketType };
+
+  try {
+    let data;
+    if (API_BASE && API_BASE !== '%%API_URL%%') {
+      const res = await fetch(`${API_BASE}/events/register`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      data = await res.json();
+    } else {
+      // Simulate success
+      await new Promise(r => setTimeout(r, 1200));
+      data = {
+        success: true,
+        data: {
+          registrationId: 'sim-' + Math.random().toString(36).slice(2),
+          confirmationCode: 'EVT-' + Math.random().toString(36).slice(2,10).toUpperCase(),
+          eventName: allEvents.find(e => e.eventId === currentEventId)?.name,
+          ticketType
+        }
+      };
+      // Update local count
+      const evt = allEvents.find(e => e.eventId === currentEventId);
+      if (evt) evt.registeredCount = (evt.registeredCount || 0) + 1;
+    }
+
+    if (data.success) {
+      document.getElementById('register-modal').querySelector('.modal-body').innerHTML = `
+        <div class="success-card">
+          <div class="success-icon">✓</div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:0.5rem">You're In!</h3>
+          <p style="color:var(--muted);margin-bottom:1rem">Your registration has been confirmed.</p>
+          <div class="confirmation-code">${data.data.confirmationCode}</div>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.5rem">Save this code · A confirmation email will be sent to <strong>${email}</strong></p>
+          <button class="btn btn-outline" onclick="closeModal('register-modal');renderEvents(activeFilter==='all'?allEvents:allEvents.filter(e=>e.category===activeFilter))">← Back to Events</button>
+        </div>`;
+      toast('Registration confirmed! 🎉', 'success');
+    } else {
+      toast(data.message || 'Registration failed', 'error');
+      btn.textContent = 'Confirm Registration';
+      btn.disabled = false;
+    }
+  } catch(err) {
+    toast('Network error. Please try again.', 'error');
+    btn.textContent = 'Confirm Registration';
+    btn.disabled = false;
+  }
+}
+
+// ─── CREATE EVENT ───
+function showCreateModal() {
+  document.getElementById('create-modal').classList.add('open');
+}
+
+async function submitCreateEvent(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.textContent = 'Creating...'; btn.disabled = true;
+
+  const payload = {
+    name: document.getElementById('ev-name').value,
+    description: document.getElementById('ev-desc').value,
+    date: new Date(document.getElementById('ev-date').value).toISOString(),
+    location: document.getElementById('ev-location').value,
+    category: document.getElementById('ev-category').value,
+    capacity: parseInt(document.getElementById('ev-capacity').value),
+    price: parseFloat(document.getElementById('ev-price').value || '0'),
+    isVirtual: document.getElementById('ev-virtual').value === 'true',
+  };
+
+  await new Promise(r => setTimeout(r, 1000));
+
+  const newEvent = {
+    ...payload,
+    eventId: 'evt-' + Date.now(),
+    registeredCount: 0,
+    status: 'active',
+    emoji: ['🎪','🎯','💡','🔥','⚡','🌟'][Math.floor(Math.random()*6)],
+    gradient: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+    ticketTypes: [{type:'standard', name:'Standard', price:payload.price}]
+  };
+  allEvents.unshift(newEvent);
+
+  closeModal('create-modal');
+  filterEvents(activeFilter, document.querySelector('.pill.active'));
+  toast(`Event "${payload.name}" created! ✨`, 'success');
+  document.getElementById('stat-events').textContent = allEvents.length;
+
+  btn.textContent = 'Create Event'; btn.disabled = false;
+  e.target.reset();
+}
+
+// ─── MY TICKETS ───
+async function lookupRegistrations() {
+  const email = document.getElementById('lookup-email').value;
+  if (!email) return;
+  const container = document.getElementById('tickets-container');
+  container.innerHTML = '<div class="loader"><span></span><span></span><span></span></div>';
+
+  await new Promise(r => setTimeout(r, 800));
+
+  // Simulate result
+  container.innerHTML = `
+    <div style="margin-top:2rem;padding:2rem;background:var(--surface);border:1px solid var(--border);border-radius:16px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem">
+        <div style="width:40px;height:40px;background:var(--glow);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem">🎫</div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700">AWS Serverless Summit 2026</div>
+          <div style="font-size:0.85rem;color:var(--muted)">Jun 15, 2026 · San Francisco, CA</div>
+        </div>
+        <span style="margin-left:auto;background:rgba(67,233,123,0.12);color:var(--accent3);border:1px solid rgba(67,233,123,0.25);padding:4px 12px;border-radius:6px;font-size:0.8rem">Confirmed</span>
+      </div>
+      <div style="font-family:monospace;font-size:1rem;font-weight:700;color:var(--accent);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 16px;display:inline-block">
+        EVT-AB12CD34
+      </div>
+    </div>`;
+}
+
+// ─── ADMIN ───
+function loadAdminView() {
+  const statsContainer = document.getElementById('admin-stats');
+  const totalRegs = allEvents.reduce((a,e) => a + (e.registeredCount||0), 0);
+  const totalCapacity = allEvents.reduce((a,e) => a + e.capacity, 0);
+
+  statsContainer.innerHTML = [
+    {label:'Total Events', value: allEvents.length, icon:'🎪', color:'var(--accent)'},
+    {label:'Total Registrations', value: totalRegs, icon:'👥', color:'var(--accent3)'},
+    {label:'Total Capacity', value: totalCapacity, icon:'📊', color:'#f7971e'},
+    {label:'Avg Fill Rate', value: totalCapacity ? Math.round((totalRegs/totalCapacity)*100)+'%' : '0%', icon:'📈', color:'var(--accent2)'}
+  ].map(s => `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem">
+      <div style="font-size:1.5rem;margin-bottom:0.75rem">${s.icon}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:${s.color}">${s.value}</div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-top:4px">${s.label}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('admin-registrations').innerHTML = `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border)">
+            ${['Event','Registered','Capacity','Fill Rate','Status'].map(h =>
+              `<th style="padding:1rem 1.5rem;text-align:left;font-size:0.8rem;color:var(--muted);font-weight:500">${h}</th>`
+            ).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${allEvents.map(evt => {
+            const pct = Math.min(100,Math.round(((evt.registeredCount||0)/evt.capacity)*100));
+            return `
+            <tr style="border-bottom:1px solid var(--border)">
+              <td style="padding:1rem 1.5rem">
+                <div style="font-weight:600">${evt.emoji} ${evt.name}</div>
+                <div style="font-size:0.8rem;color:var(--muted)">${evt.location}</div>
+              </td>
+              <td style="padding:1rem 1.5rem">${evt.registeredCount||0}</td>
+              <td style="padding:1rem 1.5rem">${evt.capacity}</td>
+              <td style="padding:1rem 1.5rem">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="flex:1;height:6px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden">
+                    <div style="height:100%;width:${pct}%;background:${pct>=90?'var(--accent2)':pct>=75?'#f7971e':'var(--accent3)'};border-radius:4px"></div>
+                  </div>
+                  <span style="font-size:0.85rem;color:var(--muted)">${pct}%</span>
+                </div>
+              </td>
+              <td style="padding:1rem 1.5rem">
+                <span style="background:rgba(67,233,123,0.1);color:var(--accent3);border:1px solid rgba(67,233,123,0.2);padding:3px 10px;border-radius:6px;font-size:0.8rem">Active</span>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ─── NAV ───
+function showView(view) {
+  ['events','mytickets','admin'].forEach(v => {
+    document.getElementById(`view-${v}`).style.display = v === view ? '' : 'none';
+    const nav = document.getElementById(`nav-${v}`);
+    if (nav) nav.classList.toggle('active', v === view);
+  });
+  if (view === 'admin') loadAdminView();
+}
+
+// ─── MODAL UTILS ───
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ─── TOAST ───
+function toast(msg, type='success') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type==='success'?'✓':'✕'}</span> ${msg}`;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ─── INIT ───
+(async function init() {
+  allEvents = await fetchEvents();
+  renderEvents(allEvents);
+  document.getElementById('stat-events').textContent = allEvents.length;
+  document.getElementById('stat-registrations').textContent =
+    allEvents.reduce((a,e) => a + (e.registeredCount||0), 0).toLocaleString();
+})();
+</script>
+</body>
+</html>
